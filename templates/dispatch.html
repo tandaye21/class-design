@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}调度管理 - 车辆调度管理系统{% endblock %}
+{% block nav_dispatch %}active{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h2><i class="fas fa-tasks"></i> 调度管理</h2>
+    <a href="{{ url_for('dispatch_create') }}" class="btn btn-primary">
+        <i class="fas fa-play"></i> 派车
+    </a>
+</div>
+
+<!-- 状态筛选 -->
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link {% if not status_filter %}active{% endif %}" href="{{ url_for('dispatch') }}">全部</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if status_filter == 'dispatched' %}active{% endif %}"
+           href="{{ url_for('dispatch', status='dispatched') }}">执行中</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if status_filter == 'completed' %}active{% endif %}"
+           href="{{ url_for('dispatch', status='completed') }}">已完成</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if status_filter == 'cancelled' %}active{% endif %}"
+           href="{{ url_for('dispatch', status='cancelled') }}">已取消</a>
+    </li>
+</ul>
+
+<!-- 调度记录 -->
+<div class="card">
+    <div class="card-body p-0">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>申请人</th>
+                        <th>部门</th>
+                        <th>目的地</th>
+                        <th>车辆</th>
+                        <th>驾驶员</th>
+                        <th>出发里程</th>
+                        <th>返回里程</th>
+                        <th>派车时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td><strong>{{ r.applicant or '-' }}</strong></td>
+                        <td>{{ r.department or '-' }}</td>
+                        <td>{{ r.destination or '-' }}</td>
+                        <td>{{ r.plate or '-' }}</td>
+                        <td>{{ r.driver_name or '-' }}</td>
+                        <td>{{ r.start_odometer or 0 }} km</td>
+                        <td>{{ r.end_odometer or '-' }}</td>
+                        <td>{{ r.dispatch_time.strftime('%m-%d %H:%M') if r.dispatch_time else '-' }}</td>
+                        <td>
+                            {% if r.status == 'dispatched' %}
+                                <span class="badge bg-primary">已派车</span>
+                            {% elif r.status == 'completed' %}
+                                <span class="badge bg-success">已完成</span>
+                            {% elif r.status == 'cancelled' %}
+                                <span class="badge bg-secondary">已取消</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if r.status == 'dispatched' %}
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-success"
+                                        onclick="completeDispatch('{{ r._id }}', '{{ r.plate }}')"
+                                        data-bs-toggle="modal" data-bs-target="#completeModal" title="归还">
+                                    <i class="fas fa-undo"></i> 归还
+                                </button>
+                                <form method="POST" action="{{ url_for('dispatch_cancel', record_id=r._id) }}"
+                                      onsubmit="return confirm('确定取消此调度吗？')" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger" title="取消">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-tasks fa-3x mb-3" style="opacity: 0.2;"></i>
+            <p class="mb-0">暂无调度记录</p>
+            <small>请先通过审批申请，然后点击「派车」进行调度。</small>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ── 归还模态框 ── -->
+<div class="modal fade" id="completeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="completeForm">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-undo"></i> 归还车辆</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>车辆: <strong id="completePlate"></strong></p>
+                    <div class="mb-3">
+                        <label class="form-label">归还时里程 (km) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" name="end_odometer" required min="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> 确认归还</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function completeDispatch(id, plate) {
+    document.getElementById('completeForm').action = '/dispatch/complete/' + id;
+    document.getElementById('completePlate').textContent = plate;
+}
+</script>
+
+{% endblock %}

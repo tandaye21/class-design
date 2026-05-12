@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}首页 - 车辆调度管理系统{% endblock %}
+{% block nav_index %}active{% endblock %}
+{% block content %}
+
+<!-- 页面标题 -->
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h2><i class="fas fa-home"></i> 系统概览</h2>
+    <span class="text-muted">{{ now().strftime('%Y-%m-%d %H:%M') }}</span>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">车辆总数</h6>
+                        <h2 class="mt-2 mb-0">{{ stats.vehicle_total }}</h2>
+                    </div>
+                    <i class="fas fa-truck fa-2x opacity-50"></i>
+                </div>
+                <small class="opacity-75">空闲: {{ stats.vehicle_available }} 辆</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">驾驶员总数</h6>
+                        <h2 class="mt-2 mb-0">{{ stats.driver_total }}</h2>
+                    </div>
+                    <i class="fas fa-user fa-2x opacity-50"></i>
+                </div>
+                <small class="opacity-75">空闲: {{ stats.driver_available }} 人</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">待审批申请</h6>
+                        <h2 class="mt-2 mb-0">{{ stats.pending_apps }}</h2>
+                    </div>
+                    <i class="fas fa-file-alt fa-2x opacity-50"></i>
+                </div>
+                <small class="opacity-75">需要及时处理</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">执行中调度</h6>
+                        <h2 class="mt-2 mb-0">{{ stats.active_dispatches }}</h2>
+                    </div>
+                    <i class="fas fa-tasks fa-2x opacity-50"></i>
+                </div>
+                <small class="opacity-75">已完成: {{ stats.completed_dispatches }} 次</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 快捷入口 -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <i class="fas fa-plus-circle fa-3x text-primary mb-3"></i>
+                <h6 class="card-title">提交用车申请</h6>
+                <p class="card-text text-muted small">需要用车？快速提交申请</p>
+                <a href="{{ url_for('applications') }}" class="btn btn-primary btn-sm">去提交</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                <h6 class="card-title">审批申请</h6>
+                <p class="card-text text-muted small">有 {{ stats.pending_apps }} 条申请待审批</p>
+                <a href="{{ url_for('applications', status='pending') }}" class="btn btn-success btn-sm">去审批</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center py-4">
+                <i class="fas fa-play-circle fa-3x text-info mb-3"></i>
+                <h6 class="card-title">派车调度</h6>
+                <p class="card-text text-muted small">分配车辆和驾驶员</p>
+                <a href="{{ url_for('dispatch_create') }}" class="btn btn-info btn-sm text-white">去派车</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 最近调度记录 -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-history"></i> 最近调度记录</h5>
+        <a href="{{ url_for('dispatch') }}" class="btn btn-outline-secondary btn-sm">查看全部</a>
+    </div>
+    <div class="card-body p-0">
+        {% if recent_dispatches %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>申请人</th>
+                        <th>目的地</th>
+                        <th>车辆</th>
+                        <th>驾驶员</th>
+                        <th>状态</th>
+                        <th>派车时间</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in recent_dispatches %}
+                    <tr>
+                        <td>{{ r.applicant or '-' }}</td>
+                        <td>{{ r.destination or '-' }}</td>
+                        <td>{{ r.plate or '-' }}</td>
+                        <td>{{ r.driver_name or '-' }}</td>
+                        <td>
+                            {% if r.status == 'dispatched' %}
+                                <span class="badge bg-primary">已派车</span>
+                            {% elif r.status == 'completed' %}
+                                <span class="badge bg-success">已完成</span>
+                            {% elif r.status == 'cancelled' %}
+                                <span class="badge bg-secondary">已取消</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ r.dispatch_time.strftime('%m-%d %H:%M') if r.dispatch_time else '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-4">
+            <i class="fas fa-inbox fa-2x mb-2" style="opacity: 0.3;"></i>
+            <p class="mb-0">暂无调度记录，请先初始化示例数据或手动添加。</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}用车申请 - 车辆调度管理系统{% endblock %}
+{% block nav_applications %}active{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h2><i class="fas fa-file-alt"></i> 用车申请</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="fas fa-plus"></i> 提交申请
+    </button>
+</div>
+
+<!-- 状态筛选 -->
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link {% if not status_filter %}active{% endif %}" href="{{ url_for('applications') }}">全部</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if status_filter == 'pending' %}active{% endif %}"
+           href="{{ url_for('applications', status='pending') }}">待审批</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if status_filter == 'approved' %}active{% endif %}"
+           href="{{ url_for('applications', status='approved') }}">已通过</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if status_filter == 'rejected' %}active{% endif %}"
+           href="{{ url_for('applications', status='rejected') }}">已驳回</a>
+    </li>
+</ul>
+
+<!-- 申请列表 -->
+<div class="card">
+    <div class="card-body p-0">
+        {% if applications %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>申请人</th>
+                        <th>部门</th>
+                        <th>事由</th>
+                        <th>目的地</th>
+                        <th>人数</th>
+                        <th>用车时间</th>
+                        <th>备注</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in applications %}
+                    <tr>
+                        <td><strong>{{ a.applicant }}</strong></td>
+                        <td>{{ a.department or '-' }}</td>
+                        <td>{{ a.reason or '-' }}</td>
+                        <td>{{ a.destination or '-' }}</td>
+                        <td>{{ a.passenger_count }} 人</td>
+                        <td>
+                            {% if a.start_time and a.end_time %}
+                                {{ a.start_time.strftime('%m-%d %H:%M') }} ~ {{ a.end_time.strftime('%H:%M') }}
+                            {% elif a.start_time %}
+                                {{ a.start_time.strftime('%m-%d %H:%M') }}
+                            {% else %}-{% endif %}
+                        </td>
+                        <td>{{ a.notes or '-' }}</td>
+                        <td>
+                            {% if a.status == 'pending' %}
+                                <span class="badge bg-warning">待审批</span>
+                            {% elif a.status == 'approved' %}
+                                <span class="badge bg-success">已通过</span>
+                            {% elif a.status == 'rejected' %}
+                                <span class="badge bg-danger">已驳回</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if a.status == 'pending' %}
+                            <div class="btn-group btn-group-sm">
+                                <form method="POST" action="{{ url_for('application_review', app_id=a._id) }}" class="d-inline">
+                                    <input type="hidden" name="action" value="approve">
+                                    <button type="submit" class="btn btn-outline-success" title="通过">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </form>
+                                <button class="btn btn-outline-danger"
+                                        onclick="rejectApp('{{ a._id }}', '{{ a.applicant }}')"
+                                        data-bs-toggle="modal" data-bs-target="#rejectModal" title="驳回">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-file-alt fa-3x mb-3" style="opacity: 0.2;"></i>
+            <p class="mb-0">暂无申请记录</p>
+            <small>点击右上角「提交申请」按钮添加用车申请。</small>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ── 提交申请模态框 ── -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('application_add') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-plus-circle"></i> 提交用车申请</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">申请人 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="applicant" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">部门</label>
+                        <input type="text" class="form-control" name="department">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">事由</label>
+                        <textarea class="form-control" name="reason" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">目的地</label>
+                        <input type="text" class="form-control" name="destination">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">人数</label>
+                            <input type="number" class="form-control" name="passenger_count" value="1" min="1">
+                        </div>
+                        <div class="col">
+                            <label class="form-label">预计出发</label>
+                            <input type="datetime-local" class="form-control" name="start_time">
+                        </div>
+                        <div class="col">
+                            <label class="form-label">预计返回</label>
+                            <input type="datetime-local" class="form-control" name="end_time">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> 提交</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ── 驳回模态框 ── -->
+<div class="modal fade" id="rejectModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="rejectForm">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-times-circle"></i> 驳回申请</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="action" value="reject">
+                    <p>申请人: <strong id="rejectName"></strong></p>
+                    <div class="mb-3">
+                        <label class="form-label">驳回原因</label>
+                        <textarea class="form-control" name="notes" rows="3" placeholder="请输入驳回原因..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-danger"><i class="fas fa-times"></i> 确认驳回</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function rejectApp(id, name) {
+    document.getElementById('rejectForm').action = '/applications/review/' + id;
+    document.getElementById('rejectName').textContent = name;
+}
+</script>
+
+{% endblock %}

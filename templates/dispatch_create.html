@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}派车 - 车辆调度管理系统{% endblock %}
+{% block nav_dispatch %}active{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h2><i class="fas fa-play-circle"></i> 派车</h2>
+    <a href="{{ url_for('dispatch') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left"></i> 返回调度列表
+    </a>
+</div>
+
+<form method="POST" action="{{ url_for('dispatch_create') }}">
+    <!-- 第一步：选择申请 -->
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-scroll"></i> 选择已通过的委托</h5>
+        </div>
+        <div class="card-body">
+            {% if applications %}
+            <div class="table-responsive">
+                <table class="table table-hover table-sm">
+                    <thead>
+                        <tr>
+                            <th>选择</th>
+                            <th>申请人</th>
+                            <th>部门</th>
+                            <th>事由</th>
+                            <th>目的地</th>
+                            <th>人数</th>
+                            <th>用车时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in applications %}
+                        <tr>
+                            <td>
+                                <input type="radio" name="application_id" value="{{ a._id }}"
+                                       onchange="onAppSelect('{{ a._id }}', '{{ a.destination }}', '{{ a.passenger_count }}')"
+                                       required>
+                            </td>
+                            <td>{{ a.applicant }}</td>
+                            <td>{{ a.department }}</td>
+                            <td>{{ a.reason }}</td>
+                            <td>{{ a.destination }}</td>
+                            <td>{{ a.passenger_count }} 人</td>
+                            <td>
+                                {% if a.start_time and a.end_time %}
+                                    {{ a.start_time.strftime('%m-%d %H:%M') }} ~ {{ a.end_time.strftime('%H:%M') }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-scroll fa-2x mb-2" style="opacity: 0.3;"></i>
+                <p class="mb-0">没有待出发的委托……</p>
+                <small>请先在「用车申请」中审批通过一些申请。</small>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 第二步：选择车辆 -->
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-truck"></i> 选择空闲车辆</h5>
+        </div>
+        <div class="card-body">
+            {% if vehicles %}
+            <div class="table-responsive">
+                <table class="table table-hover table-sm">
+                    <thead>
+                        <tr>
+                            <th>选择</th>
+                            <th>车牌号</th>
+                            <th>品牌型号</th>
+                            <th>类型</th>
+                            <th>载客量</th>
+                            <th>里程</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in vehicles %}
+                        <tr>
+                            <td>
+                                <input type="radio" name="vehicle_id" value="{{ v._id }}"
+                                       onchange="onVehicleSelect('{{ v._id }}', '{{ v.plate }}')"
+                                       required>
+                            </td>
+                            <td><strong>{{ v.plate }}</strong></td>
+                            <td>{{ v.brand }} {{ v.model }}</td>
+                            <td>{{ v.type }}</td>
+                            <td>{{ v.capacity }} 人</td>
+                            <td>{{ v.mileage or 0 }} km</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                <p class="mb-0">没有空闲车辆！</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 第三步：选择驾驶员 -->
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-user"></i> 选择空闲驾驶员</h5>
+        </div>
+        <div class="card-body">
+            {% if drivers %}
+            <div class="table-responsive">
+                <table class="table table-hover table-sm">
+                    <thead>
+                        <tr>
+                            <th>选择</th>
+                            <th>姓名</th>
+                            <th>手机号</th>
+                            <th>驾照</th>
+                            <th>驾龄</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in drivers %}
+                        <tr>
+                            <td>
+                                <input type="radio" name="driver_id" value="{{ d._id }}"
+                                       onchange="onDriverSelect('{{ d._id }}', '{{ d.name }}')"
+                                       required>
+                            </td>
+                            <td><strong>{{ d.name }}</strong></td>
+                            <td>{{ d.phone }}</td>
+                            <td>{{ d.license_type }}</td>
+                            <td>{{ d.experience_years }} 年</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                <p class="mb-0">没有空闲驾驶员！</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 隐藏字段 — 存储选中项的文字信息 -->
+    <input type="hidden" name="plate" id="hiddenPlate">
+    <input type="hidden" name="driver_name" id="hiddenDriverName">
+
+    <!-- 出发里程和提交 -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fas fa-tape"></i> 出发里程 (km) <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" name="start_odometer" required min="0" placeholder="记录出发时的里程">
+                </div>
+                <div class="col-md-8">
+                    <div class="alert alert-info mb-0" id="selectedInfo">
+                        <i class="fas fa-info-circle"></i>
+                        请从上方的三个步骤中选择申请、车辆和驾驶员
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-grid gap-2 mb-4">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="fas fa-play"></i> 出发！
+        </button>
+    </div>
+</form>
+
+<script>
+function onAppSelect(id, destination, passengers) {
+    updateSummary();
+}
+
+function onVehicleSelect(id, plate) {
+    document.getElementById('hiddenPlate').value = plate;
+    updateSummary();
+}
+
+function onDriverSelect(id, name) {
+    document.getElementById('hiddenDriverName').value = name;
+    updateSummary();
+}
+
+function updateSummary() {
+    var appSelected = document.querySelector('input[name="application_id"]:checked');
+    var vehicleSelected = document.querySelector('input[name="vehicle_id"]:checked');
+    var driverSelected = document.querySelector('input[name="driver_id"]:checked');
+
+    var info = document.getElementById('selectedInfo');
+    if (appSelected && vehicleSelected && driverSelected) {
+        var plate = document.getElementById('hiddenPlate').value;
+        var driverName = document.getElementById('hiddenDriverName').value;
+        info.innerHTML = '<i class="fas fa-check-circle text-success"></i> ' +
+            '已选择: 申请已选中 | 车辆: <strong>' + plate + '</strong> | 驾驶员: <strong>' + driverName + '</strong>';
+        info.className = 'alert alert-success mb-0';
+    } else {
+        info.innerHTML = '<i class="fas fa-info-circle"></i> 请从上方的三个步骤中选择申请、车辆和驾驶员';
+        info.className = 'alert alert-info mb-0';
+    }
+}
+</script>
+
+{% endblock %}

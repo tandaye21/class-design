@@ -1,0 +1,151 @@
+/*
+ * 车辆调度管理系统 — 芙莉莲漫画风主题
+ * 不动模板，纯 CSS 覆写 Bootstrap 类
+ */
+
+/* ── Body ── */
+body {
+    background-color: #FFF8F0 !important;
+    color: #2B2D42 !important;
+}
+
+/* ── 顶部导航栏 ── */
+.navbar {
+    background: linear-gradient(135deg, #1A1A2E, #2C1B4D) !important;
+    border-bottom: 4px solid #D4A843 !important;
+}
+.navbar-brand {
+    font-weight: 900 !important;
+    color: #D4A843 !important;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+}
+
+/* ── 侧边栏 ── */
+.sidebar {
+    background: linear-gradient(180deg, #1A1A2E, #2C1B4D) !important;
+    border-right: 3px solid #D4A843 !important;
+}
+.sidebar .nav-link {
+    color: rgba(255,255,255,0.7) !important;
+    transition: all 0.2s;
+}
+.sidebar .nav-link:hover {
+    color: #D4A843 !important;
+    background: rgba(212,168,67,0.1) !important;
+}
+.sidebar .nav-link.active {
+    color: #1A1A1A !important;
+    background: #FFF8F0 !important;
+    font-weight: 700 !important;
+}
+.sidebar .nav-link i { width: 22px; text-align: center; margin-right: 8px; }
+
+/* ── 卡片 ── */
+.card {
+    border: 3px solid #1A1A1A !important;
+    border-radius: 4px !important;
+    box-shadow: 4px 4px 0 rgba(26,26,26,0.25) !important;
+}
+.card-header {
+    background: linear-gradient(135deg, #2C1B4D, #4A2C6E) !important;
+    color: #D4A843 !important;
+    font-weight: 700 !important;
+    border-bottom: 3px solid #1A1A1A !important;
+}
+
+/* ── 表格 ── */
+.table { border: 2px solid #1A1A1A; }
+.table th {
+    background: linear-gradient(135deg, #2C1B4D, #4A2C6E) !important;
+    color: #F5ECD7 !important;
+    font-weight: 700 !important;
+    border-bottom: 3px solid #1A1A1A !important;
+}
+.table td { border-bottom: 1px dashed rgba(26,26,26,0.12); }
+.table-hover tbody tr:hover { background: rgba(212,168,67,0.08) !important; }
+
+/* ── 徽章 ── */
+.badge {
+    font-weight: 700 !important;
+    border: 2px solid #1A1A1A !important;
+    border-radius: 2px !important;
+}
+.badge.bg-success { background: #4CAF50 !important; border-color: #2E7D32 !important; }
+.badge.bg-primary { background: #457B9D !important; border-color: #1D3557 !important; }
+.badge.bg-warning { background: #F4A261 !important; border-color: #D4844A !important; color: #1A1A1A !important; }
+.badge.bg-danger { background: #E63946 !important; border-color: #B71C1C !important; }
+.badge.bg-secondary { background: #8D99AE !important; border-color: #5A6678 !important; }
+.badge.bg-info { background: #7BB5B5 !important; border-color: #4A8C8C !important; color: #1A1A1A !important; }
+
+/* ── 按钮 ── */
+.btn {
+    border: 2px solid #1A1A1A !important;
+    border-radius: 4px !important;
+    font-weight: 700 !important;
+    box-shadow: 2px 2px 0 rgba(26,26,26,0.2) !important;
+    transition: all 0.15s;
+}
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 rgba(26,26,26,0.3) !important; }
+.btn:active { transform: translate(1px, 1px) !important; box-shadow: 1px 1px 0 rgba(26,26,26,0.2) !important; }
+.btn-primary { background: linear-gradient(135deg, #457B9D, #1D3557) !important; color: #FFF !important; }
+.btn-success { background: linear-gradient(135deg, #4CAF50, #2E7D32) !important; color: #FFF !important; }
+.btn-warning { background: linear-gradient(135deg, #F4A261, #E67E22) !important; }
+.btn-info { background: linear-gradient(135deg, #7BB5B5, #457B9D) !important; color: #FFF !important; }
+.btn-danger { background: linear-gradient(135deg, #E63946, #B71C1C) !important; color: #FFF !important; }
+.btn-outline-primary { background: #FFF !important; color: #1A1A1A !important; }
+.btn-outline-primary:hover { background: #1A1A1A !important; color: #FFF !important; }
+.btn-outline-secondary { background: #FFF !important; color: #2B2D42 !important; }
+.btn-outline-secondary:hover { background: #8D99AE !important; color: #FFF !important; }
+
+/* ── 表单 ── */
+.form-control, .form-select {
+    border: 2px solid #1A1A1A !important;
+    border-radius: 4px !important;
+}
+.form-control:focus, .form-select:focus {
+    border-color: #D4A843 !important;
+    box-shadow: 0 0 0 3px rgba(212,168,67,0.25) !important;
+}
+.form-label { font-weight: 700 !important; color: #1A1A1A !important; }
+
+/* ── 模态框 ── */
+.modal-content {
+    border: 3px solid #1A1A1A !important;
+    border-radius: 4px !important;
+}
+.modal-header {
+    background: linear-gradient(135deg, #2C1B4D, #4A2C6E) !important;
+    color: #D4A843 !important;
+    border-bottom: 3px solid #1A1A1A !important;
+}
+.modal-header .btn-close { filter: brightness(0) invert(1) !important; }
+.modal-footer { border-top: 2px solid #1A1A1A !important; background: #FAFAFA !important; }
+
+/* ── Alert ── */
+.alert {
+    border: 3px solid #1A1A1A !important;
+    border-radius: 4px !important;
+    font-weight: 500 !important;
+}
+.alert-success { background: #E8F5E9 !important; border-color: #2E7D32 !important; color: #1B5E20 !important; }
+.alert-danger { background: #FFEBEE !important; border-color: #C62828 !important; color: #B71C1C !important; }
+.alert-warning { background: #FFF8E1 !important; border-color: #E65100 !important; color: #BF360C !important; }
+.alert-info { background: #E3F2FD !important; border-color: #1565C0 !important; color: #0D47A1 !important; }
+
+/* ── 导航标签 ── */
+.nav-tabs { border-bottom: 3px solid #1A1A1A !important; }
+.nav-tabs .nav-link { border: 2px solid transparent !important; color: #2B2D42 !important; }
+.nav-tabs .nav-link.active {
+    border: 2px solid #1A1A1A !important;
+    border-bottom-color: #FFF !important;
+    font-weight: 700 !important;
+}
+
+/* ── 背景 ── */
+.bg-dark { background: linear-gradient(135deg, #1A1A2E, #2C1B4D) !important; }
+
+/* ── 边框颜色覆盖 (Bootstrap utility) ── */
+.border-primary { border-color: #E63946 !important; }
+.border-success { border-color: #4CAF50 !important; }
+.border-warning { border-color: #F4A261 !important; }
+.border-info { border-color: #457B9D !important; }

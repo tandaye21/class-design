@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}车辆管理 - 车辆调度管理系统{% endblock %}
+{% block nav_vehicles %}active{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h2><i class="fas fa-truck"></i> 车辆管理</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="fas fa-plus"></i> 添加车辆
+    </button>
+</div>
+
+<!-- 搜索栏 -->
+<form class="row g-2 mb-3" method="GET" action="{{ url_for('vehicles') }}">
+    <div class="col-md-4">
+        <input type="text" class="form-control" name="keyword"
+               placeholder="搜索车牌号或品牌..." value="{{ keyword }}">
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" name="status">
+            <option value="">全部状态</option>
+            <option value="available" {% if status_filter == 'available' %}selected{% endif %}>空闲</option>
+            <option value="dispatched" {% if status_filter == 'dispatched' %}selected{% endif %}>已派出</option>
+            <option value="maintenance" {% if status_filter == 'maintenance' %}selected{% endif %}>维修中</option>
+            <option value="retired" {% if status_filter == 'retired' %}selected{% endif %}>已报废</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-outline-primary w-100"><i class="fas fa-search"></i> 搜索</button>
+    </div>
+    <div class="col-md-2">
+        <a href="{{ url_for('vehicles') }}" class="btn btn-outline-secondary w-100">清空</a>
+    </div>
+</form>
+
+<!-- 车辆列表 -->
+<div class="card">
+    <div class="card-body p-0">
+        {% if vehicles %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>车牌号</th>
+                        <th>品牌</th>
+                        <th>型号</th>
+                        <th>类型</th>
+                        <th>载客量</th>
+                        <th>里程</th>
+                        <th>出车次数</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in vehicles %}
+                    <tr>
+                        <td><strong>{{ v.plate }}</strong></td>
+                        <td>{{ v.brand }}</td>
+                        <td>{{ v.model }}</td>
+                        <td>{{ v.type }}</td>
+                        <td>{{ v.capacity }} 人</td>
+                        <td>{{ v.mileage or 0 }} km</td>
+                        <td>{{ v.dispatch_count or 0 }}</td>
+                        <td>
+                            {% if v.status == 'available' %}
+                                <span class="badge bg-success">空闲</span>
+                            {% elif v.status == 'dispatched' %}
+                                <span class="badge bg-primary">已派出</span>
+                            {% elif v.status == 'maintenance' %}
+                                <span class="badge bg-warning">维修中</span>
+                            {% elif v.status == 'retired' %}
+                                <span class="badge bg-secondary">已报废</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary"
+                                        onclick="editVehicle('{{ v._id }}', '{{ v.plate }}', '{{ v.brand }}', '{{ v.model }}', '{{ v.type }}', '{{ v.capacity }}', '{{ v.mileage or 0 }}')"
+                                        data-bs-toggle="modal" data-bs-target="#editModal" title="编辑">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-outline-info"
+                                        onclick="changeStatus('{{ v._id }}', '{{ v.plate }}')"
+                                        data-bs-toggle="modal" data-bs-target="#statusModal" title="更新状态">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                                <form method="POST" action="{{ url_for('vehicle_delete', vehicle_id=v._id) }}"
+                                      onsubmit="return confirm('确定删除车辆 {{ v.plate }} 吗？')" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger" title="删除">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-truck fa-3x mb-3" style="opacity: 0.2;"></i>
+            <p class="mb-0">暂无车辆数据</p>
+            <small>点击右上角「添加车辆」按钮添加，或先初始化示例数据。</small>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ── 添加车辆模态框 ── -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('vehicle_add') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-plus-circle"></i> 添加车辆</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">车牌号 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="plate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">品牌</label>
+                        <input type="text" class="form-control" name="brand" placeholder="例: 丰田">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">型号</label>
+                        <input type="text" class="form-control" name="model" placeholder="例: 凯美瑞">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">类型</label>
+                            <select class="form-select" name="type">
+                                <option value="轿车">轿车</option>
+                                <option value="SUV">SUV</option>
+                                <option value="客车">客车</option>
+                                <option value="货车">货车</option>
+                            </select>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">载客量</label>
+                            <input type="number" class="form-control" name="capacity" value="5" min="1" max="60">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">购买日期</label>
+                        <input type="date" class="form-control" name="purchase_date">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> 保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ── 编辑车辆模态框 ── -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="editForm">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-edit"></i> 编辑车辆</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>车牌号: <strong id="editPlate"></strong></p>
+                    <div class="mb-3">
+                        <label class="form-label">品牌</label>
+                        <input type="text" class="form-control" id="editBrand" name="brand">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">型号</label>
+                        <input type="text" class="form-control" id="editModel" name="model">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">类型</label>
+                            <select class="form-select" id="editType" name="type">
+                                <option value="轿车">轿车</option>
+                                <option value="SUV">SUV</option>
+                                <option value="客车">客车</option>
+                                <option value="货车">货车</option>
+                            </select>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">载客量</label>
+                            <input type="number" class="form-control" id="editCapacity" name="capacity">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">行驶里程 (km)</label>
+                        <input type="number" class="form-control" id="editMileage" name="mileage" min="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> 保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ── 更新状态模态框 ── -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="statusForm">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-sync-alt"></i> 更新车辆状态</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>车辆: <strong id="statusPlate"></strong></p>
+                    <div class="mb-3">
+                        <label class="form-label">新状态</label>
+                        <select class="form-select" name="status">
+                            <option value="available">空闲</option>
+                            <option value="dispatched">已派出</option>
+                            <option value="maintenance">维修中</option>
+                            <option value="retired">已报废</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-check"></i> 确认</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function editVehicle(id, plate, brand, model, type, capacity, mileage) {
+    document.getElementById('editForm').action = '/vehicles/edit/' + id;
+    document.getElementById('editPlate').textContent = plate;
+    document.getElementById('editBrand').value = brand;
+    document.getElementById('editModel').value = model;
+    document.getElementById('editType').value = type;
+    document.getElementById('editCapacity').value = capacity;
+    document.getElementById('editMileage').value = mileage;
+}
+
+function changeStatus(id, plate) {
+    document.getElementById('statusForm').action = '/vehicles/status/' + id;
+    document.getElementById('statusPlate').textContent = plate;
+}
+</script>
+
+{% endblock %}

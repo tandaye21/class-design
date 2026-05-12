@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}驾驶员管理 - 车辆调度管理系统{% endblock %}
+{% block nav_drivers %}active{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h2><i class="fas fa-user"></i> 驾驶员管理</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+        <i class="fas fa-plus"></i> 添加驾驶员
+    </button>
+</div>
+
+<!-- 搜索栏 -->
+<div class="card mb-4" style="padding: 16px;">
+    <form class="row g-2 align-items-end" method="GET" action="{{ url_for('drivers') }}">
+        <div class="col-md-4">
+            <label class="form-label">姓名</label>
+            <input type="text" class="form-control" name="name"
+                   placeholder="搜索姓名..." value="{{ search_name }}">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">状态</label>
+            <select class="form-select" name="status">
+                <option value="">全部状态</option>
+                <option value="available" {% if status_filter == 'available' %}selected{% endif %}>空闲</option>
+                <option value="driving" {% if status_filter == 'driving' %}selected{% endif %}>出车中</option>
+                <option value="resting" {% if status_filter == 'resting' %}selected{% endif %}>休息</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i> 搜索</button>
+        </div>
+        <div class="col-md-2">
+            <a href="{{ url_for('drivers') }}" class="btn btn-outline-secondary w-100">清空</a>
+        </div>
+    </form>
+</div>
+
+<!-- 驾驶员列表 -->
+{% if drivers %}
+    {% for d in drivers %}
+    <div class="character-card">
+        <div class="flex-shrink-0">
+            {% if d.portrait %}
+                <img src="{{ url_for('static', filename='portraits/' + d.portrait) }}"
+                     alt="{{ d.name }}" class="character-avatar">
+            {% else %}
+                <div class="character-avatar d-flex align-items-center justify-content-center"
+                     style="background: linear-gradient(135deg, #2C1B4D, #4A2C6E); color: var(--frieren-gold); font-size: 1.2rem;">
+                    <i class="fas fa-user"></i>
+                </div>
+            {% endif %}
+        </div>
+        <div class="flex-grow-1 char-info">
+            <div class="d-flex align-items-center gap-2">
+                <h6 class="mb-0">{{ d.name }}</h6>
+                {% if d.status == 'available' %}
+                    <span class="badge bg-success">空闲</span>
+                {% elif d.status == 'driving' %}
+                    <span class="badge bg-primary">出车中</span>
+                {% elif d.status == 'resting' %}
+                    <span class="badge bg-warning">休息</span>
+                {% endif %}
+            </div>
+            <div class="d-flex flex-wrap gap-3 mt-1">
+                <small><i class="fas fa-id-card"></i> {{ d.license_type }} · {{ d.experience_years }} 年驾龄</small>
+                <small><i class="fas fa-phone"></i> {{ d.phone }}</small>
+                <small><i class="fas fa-truck"></i> 出车 {{ d.dispatch_count or 0 }} 次</small>
+                {% if d.hire_date %}
+                <small><i class="fas fa-calendar"></i> {{ d.hire_date.strftime('%Y-%m-%d') }} 入职</small>
+                {% endif %}
+            </div>
+        </div>
+        <div class="flex-shrink-0">
+            <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-primary"
+                        onclick="editDriver('{{ d._id }}', '{{ d.name }}', '{{ d.license_type }}', '{{ d.experience_years }}')"
+                        data-bs-toggle="modal" data-bs-target="#editModal" title="编辑">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#portraitModal"
+                        onclick="document.getElementById('portraitDriverId').value='{{ d._id }}'" title="头像">
+                    <i class="fas fa-image"></i>
+                </button>
+                <form method="POST" action="{{ url_for('driver_delete', driver_id=d._id) }}"
+                      onsubmit="return confirm('确定删除驾驶员 {{ d.name }} 吗？')" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger" title="删除">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-user fa-3x mb-3" style="opacity: 0.2;"></i>
+            <p class="mb-0">暂无驾驶员数据</p>
+            <small>点击右上角「添加驾驶员」按钮添加，或先初始化示例数据。</small>
+        </div>
+    </div>
+{% endif %}
+
+<!-- ── 添加驾驶员模态框 ── -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('driver_add') }}" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-plus-circle"></i> 添加驾驶员</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">手机号 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="phone" required placeholder="11位手机号">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label">驾照类型</label>
+                            <select class="form-select" name="license_type">
+                                <option value="A1">A1</option>
+                                <option value="A2">A2</option>
+                                <option value="B1">B1</option>
+                                <option value="B2">B2</option>
+                                <option value="C1" selected>C1</option>
+                                <option value="C2">C2</option>
+                            </select>
+                        </div>
+                        <div class="col">
+                            <label class="form-label">驾龄 (年)</label>
+                            <input type="number" class="form-control" name="experience_years" value="5" min="0" max="50">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">驾照编号</label>
+                        <input type="text" class="form-control" name="license_number">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">入职日期</label>
+                        <input type="date" class="form-control" name="hire_date">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">头像</label>
+                        <input type="file" class="form-control" name="portrait" accept="image/*">
+                        <small class="text-muted">上传角色头像（可选）</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> 保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ── 编辑驾驶员模态框 ── -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="editForm">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-edit"></i> 编辑驾驶员</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>驾驶员: <strong id="editName"></strong></p>
+                    <div class="mb-3">
+                        <label class="form-label">驾照类型</label>
+                        <select class="form-select" id="editLicense" name="license_type">
+                            <option value="A1">A1</option>
+                            <option value="A2">A2</option>
+                            <option value="B1">B1</option>
+                            <option value="B2">B2</option>
+                            <option value="C1">C1</option>
+                            <option value="C2">C2</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">驾龄 (年)</label>
+                        <input type="number" class="form-control" id="editExperience" name="experience_years" min="0" max="50">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> 保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ── 上传头像模态框 ── -->
+<div class="modal fade" id="portraitModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('driver_upload_portrait') }}" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-image"></i> 更换头像</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <input type="hidden" name="driver_id" id="portraitDriverId">
+                    <input type="file" class="form-control" name="portrait" accept="image/*" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i> 上传</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function editDriver(id, name, license, experience) {
+    document.getElementById('editForm').action = '/drivers/edit/' + id;
+    document.getElementById('editName').textContent = name;
+    document.getElementById('editLicense').value = license;
+    document.getElementById('editExperience').value = experience;
+}
+</script>
+
+{% endblock %}
