@@ -3,9 +3,19 @@
  * 不动模板，纯 CSS 覆写 Bootstrap 类
  */
 
+:root {
+    --frieren-gold: #D4A843;
+    --frieren-purple: #2C1B4D;
+    --frieren-dark: #1A1A2E;
+    --frieren-bg: #FFF8F0;
+}
+
 /* ── Body ── */
 body {
-    background-color: #FFF8F0 !important;
+    /* 暖白底色 + 右下角芙莉莲淡影 */
+    background:
+        linear-gradient(rgba(255, 248, 240, 0.90), rgba(255, 248, 240, 0.90)),
+        url('../portraits/frieren.png') no-repeat fixed right bottom / clamp(250px, 32vw, 420px) auto;
     color: #2B2D42 !important;
 }
 
@@ -24,6 +34,19 @@ body {
 .sidebar {
     background: linear-gradient(180deg, #1A1A2E, #2C1B4D) !important;
     border-right: 3px solid #D4A843 !important;
+    position: relative;
+}
+/* 侧边栏底部 — 菲伦淡影装饰 */
+.sidebar::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 180px;
+    background: url('../portraits/fern.jpg') no-repeat center bottom / 70% auto;
+    opacity: 0.18;
+    pointer-events: none;
 }
 .sidebar .nav-link {
     color: rgba(255,255,255,0.7) !important;
@@ -139,6 +162,38 @@ body {
     border: 2px solid #1A1A1A !important;
     border-bottom-color: #FFF !important;
     font-weight: 700 !important;
+}
+
+/* ── 驾驶员头像卡片 ── */
+.character-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    border: 3px solid #1A1A1A;
+    border-radius: 4px;
+    box-shadow: 4px 4px 0 rgba(26,26,26,0.25);
+    background: #fff;
+}
+.character-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 3px solid #1A1A1A;
+    object-fit: cover;
+    box-shadow: 2px 2px 0 rgba(26,26,26,0.2);
+}
+.char-info {
+    min-width: 0;
+}
+
+/* ── 主内容区装饰 ── */
+main {
+    /* 休塔尔克极淡背景水印 */
+    background:
+        linear-gradient(rgba(255, 248, 240, 0.97), rgba(255, 248, 240, 0.97)),
+        url('../portraits/stark.jpg') no-repeat fixed 95% 85% / clamp(100px, 12vw, 170px) auto;
 }
 
 /* ── 背景 ── */
