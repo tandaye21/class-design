@@ -270,7 +270,6 @@ def driver_edit(driver_id):
     client.close()
     return redirect(url_for("drivers"))
 
-
 @app.route("/drivers/delete/<driver_id>", methods=["POST"])
 def driver_delete(driver_id):
     """删除驾驶员"""
