@@ -14,7 +14,7 @@
     <!-- 第一步：选择申请 -->
     <div class="card mb-3">
         <div class="card-header">
-            <h5 class="mb-0"><i class="fas fa-scroll"></i> 选择已通过的委托</h5>
+            <h5 class="mb-0"><i class="fas fa-scroll"></i> 选择已通过的申请</h5>
         </div>
         <div class="card-body">
             {% if applications %}
@@ -57,7 +57,7 @@
             {% else %}
             <div class="text-center text-muted py-4">
                 <i class="fas fa-scroll fa-2x mb-2" style="opacity: 0.3;"></i>
-                <p class="mb-0">没有待出发的委托……</p>
+                <p class="mb-0">没有待派车的申请……</p>
                 <small>请先在「用车申请」中审批通过一些申请。</small>
             </div>
             {% endif %}
@@ -178,7 +178,7 @@
 
     <div class="d-grid gap-2 mb-4">
         <button type="submit" class="btn btn-primary btn-lg">
-            <i class="fas fa-play"></i> 出发！
+            <i class="fas fa-play"></i> 确认派车
         </button>
     </div>
 </form>
@@ -215,6 +215,18 @@ function updateSummary() {
         info.className = 'alert alert-info mb-0';
     }
 }
+
+// 如果从申请页跳转过来，自动选中对应申请
+(function() {
+    var selectedAppId = "{{ selected_app_id }}";
+    if (selectedAppId) {
+        var radio = document.querySelector('input[name="application_id"][value="' + selectedAppId + '"]');
+        if (radio) {
+            radio.checked = true;
+            radio.onchange();
+        }
+    }
+})();
 </script>
 
 {% endblock %}

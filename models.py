@@ -289,9 +289,9 @@ class DispatchModel:
         return list(self.collection.aggregate(pipeline))
 
     def department_stats(self):
-        """部门用车统计"""
+        """部门用车统计（含进行中和已完成的调度）"""
         pipeline = [
-            {"$match": {"status": "completed"}},
+            {"$match": {"status": {"$ne": "cancelled"}}},
             {"$group": {
                 "_id": "$department",
                 "dispatch_times": {"$sum": 1},
@@ -302,9 +302,9 @@ class DispatchModel:
         return list(self.collection.aggregate(pipeline))
 
     def monthly_stats(self):
-        """月度用车统计"""
+        """月度用车统计（含进行中和已完成的调度）"""
         pipeline = [
-            {"$match": {"status": "completed"}},
+            {"$match": {"status": {"$ne": "cancelled"}}},
             {"$group": {
                 "_id": {"year": {"$year": "$dispatch_time"}, "month": {"$month": "$dispatch_time"}},
                 "dispatch_times": {"$sum": 1}

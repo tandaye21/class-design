@@ -294,7 +294,7 @@ def driver_status(driver_id):
 
 @app.route("/drivers/portrait", methods=["POST"])
 def driver_upload_portrait():
-    """上传角色头像"""
+    """上传驾驶员头像"""
     driver_id = request.form.get("driver_id")
     if not driver_id:
         flash("参数错误！", "danger")
@@ -361,7 +361,7 @@ def application_add():
         "end_time": end_time,
     }
     ApplicationModel(db).create(data)
-    flash("用车申请已提交，请等待审批！", "success")
+    flash("用车申请已提交！请点击「通过」按钮审批后即可派车。", "success")
     client.close()
     return redirect(url_for("applications"))
 
@@ -373,7 +373,7 @@ def application_review(app_id):
     action = request.form.get("action", "")
     if action == "approve":
         ApplicationModel(db).review(app_id, "approved")
-        flash("申请已通过！", "success")
+        flash("申请已通过！请前往「调度管理」进行派车。", "success")
     elif action == "reject":
         notes = request.form.get("notes", "")
         ApplicationModel(db).review(app_id, "rejected", notes)
@@ -464,11 +464,14 @@ def dispatch_create():
     available_vehicles = VehicleModel(db).get_available()
     available_drivers = DriverModel(db).get_available()
 
+    selected_app_id = request.args.get("app_id", "")
+
     client.close()
     return render_template("dispatch_create.html",
                            applications=approved_apps,
                            vehicles=available_vehicles,
-                           drivers=available_drivers)
+                           drivers=available_drivers,
+                           selected_app_id=selected_app_id)
 
 
 @app.route("/dispatch/complete/<record_id>", methods=["POST"])
@@ -611,7 +614,7 @@ def init_data():
             available_portraits[name_key] = fname
 
     def get_portrait(name):
-        """根据角色名匹配已有头像文件"""
+        """根据姓名匹配已有头像文件"""
         for key in [f"frieren{name}", name,
                     {"芙莉莲": "frieren", "菲伦": "fern", "休塔尔克": "stark",
                      "海塔": "heiter", "艾泽": "eisen", "赞恩": "sein",

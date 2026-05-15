@@ -12,10 +12,10 @@
 
 /* ── Body ── */
 body {
-    /* 暖白底色 + 右下角芙莉莲淡影 */
+    /* 整页统一背景：芙莉莲居中铺满，暖白叠加保持可读 */
     background:
-        linear-gradient(rgba(255, 248, 240, 0.90), rgba(255, 248, 240, 0.90)),
-        url('../portraits/frieren.png') no-repeat fixed right bottom / clamp(250px, 32vw, 420px) auto;
+        linear-gradient(rgba(255, 248, 240, 0.85), rgba(255, 248, 240, 0.85)),
+        url('../portraits/frieren.png') no-repeat fixed center / cover;
     color: #2B2D42 !important;
 }
 
@@ -34,19 +34,6 @@ body {
 .sidebar {
     background: linear-gradient(180deg, #1A1A2E, #2C1B4D) !important;
     border-right: 3px solid #D4A843 !important;
-    position: relative;
-}
-/* 侧边栏底部 — 菲伦淡影装饰 */
-.sidebar::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 180px;
-    background: url('../portraits/fern.jpg') no-repeat center bottom / 70% auto;
-    opacity: 0.18;
-    pointer-events: none;
 }
 .sidebar .nav-link {
     color: rgba(255,255,255,0.7) !important;
@@ -186,14 +173,6 @@ body {
 }
 .char-info {
     min-width: 0;
-}
-
-/* ── 主内容区装饰 ── */
-main {
-    /* 休塔尔克极淡背景水印 */
-    background:
-        linear-gradient(rgba(255, 248, 240, 0.97), rgba(255, 248, 240, 0.97)),
-        url('../portraits/stark.jpg') no-repeat fixed 95% 85% / clamp(100px, 12vw, 170px) auto;
 }
 
 /* ── 背景 ── */
